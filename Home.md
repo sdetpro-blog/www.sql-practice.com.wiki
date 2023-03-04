@@ -90,4 +90,40 @@ WHERE city = 'Hamilton' AND allergies IS NOT NULL;
 `FROM patients`
 `ORDER BY birth_year ASC;`
 
+## Show unique first names from the patients table which only occurs once in the list.
+
+For example, if two or more people are named 'John' in the first_name column then don't include their name in the output list. If only 1 person is named 'Leo' then include them in the output.
+
+```
+SELECT first_name
+FROM patients
+GROUP BY first_name
+HAVING COUNT(*) = 1
+```
+
+## Here's the SQL query to retrieve patient_id and first_name from patients where their first_name starts and ends with 's' and is at least 6 characters long:
+
+`SELECT patient_id, first_name`
+`FROM patients`
+`WHERE first_name LIKE 's%s' AND LENGTH(first_name) >= 6;`
+
 # HARD QUESTIONS: 
+
+## We are looking for a specific patient. Pull all columns for the patient who matches the following criteria:
+- First_name contains an 'r' after the first two letters.
+- Identifies their gender as 'F'
+- Born in February, May, or December
+- Their weight would be between 60kg and 80kg
+- Their patient_id is an odd number
+- They are from the city 'Kingston'
+```
+SELECT *
+FROM patients
+WHERE first_name LIKE '__r%' 
+    AND gender = 'F' 
+    AND MONTH(birth_date) IN (2, 5, 12) 
+    AND weight BETWEEN 60 AND 80 
+    AND patient_id % 2 = 1 
+    AND city = 'Kingston';
+```
+
