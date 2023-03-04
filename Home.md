@@ -107,6 +107,59 @@ HAVING COUNT(*) = 1
 `FROM patients`
 `WHERE first_name LIKE 's%s' AND LENGTH(first_name) >= 6;`
 
+## Show patient_id, first_name, last_name from patients whos diagnosis is 'Dementia'.
+Primary diagnosis is stored in the admissions table.
+
+```
+SELECT patients.patient_id, patients.first_name, patients.last_name 
+FROM patients 
+JOIN admissions ON patients.patient_id = admissions.patient_id 
+WHERE admissions.diagnosis = 'Dementia';
+```
+
+## Display every patient's first_name.
+Order the list by the length of each name and then by alphbetically
+
+```
+SELECT first_name
+FROM patients
+ORDER BY LENGTH(first_name), first_name ASC
+```
+
+## Show the total amount of male patients and the total amount of female patients in the patients table.
+Display the two results in the same row.
+```
+SELECT 
+    SUM(CASE WHEN gender = 'M' THEN 1 ELSE 0 END) AS male_patients, 
+    SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END) AS female_patients
+FROM patients;
+```
+
+## Show first and last name, allergies from patients which have allergies to either 'Penicillin' or 'Morphine'. Show results ordered ascending by allergies then by first_name then by last_name.
+```
+SELECT first_name, last_name, allergies 
+FROM patients 
+WHERE allergies IN ('Penicillin', 'Morphine')
+ORDER BY allergies ASC, first_name ASC, last_name ASC;
+```
+
+## Show patient_id, diagnosis from admissions. Find patients admitted multiple times for the same diagnosis.
+```
+SELECT patient_id, diagnosis
+FROM admissions
+GROUP BY patient_id, diagnosis
+HAVING COUNT(*) > 1
+```
+
+## Show the city and the total number of patients in the city.
+Order from most to least patients and then by city name ascending.
+```
+SELECT city, COUNT(*) as patient_count
+FROM patients
+GROUP BY city
+ORDER BY patient_count DESC, city ASC;
+```
+
 # HARD QUESTIONS: 
 
 ## We are looking for a specific patient. Pull all columns for the patient who matches the following criteria:
@@ -125,5 +178,28 @@ WHERE first_name LIKE '__r%'
     AND weight BETWEEN 60 AND 80 
     AND patient_id % 2 = 1 
     AND city = 'Kingston';
+```
+
+## Show the percent of patients that have 'M' as their gender. Round the answer to the nearest hundreth number and in percent form.
+```
+SELECT CONCAT(ROUND((COUNT(CASE WHEN gender = 'M' THEN 1 END) * 100.0 / COUNT(*)), 2), '%') AS percent_male
+FROM patients;
+```
+
+## Show all of the patients grouped into weight groups.
+
+Show the total amount of patients in each weight group.
+Order the list by the weight group decending.
+For example, if they weight 100 to 109 they are placed in the 100 weight group, 110-119 = 110 weight group, etc.
+```
+SELECT 
+  FLOOR(weight/10)*10 AS weight_group,
+  COUNT(*) AS total_patients
+FROM 
+  patients
+GROUP BY 
+  weight_group
+ORDER BY 
+  weight_group DESC;
 ```
 
