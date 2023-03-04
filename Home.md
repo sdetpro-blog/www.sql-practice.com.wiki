@@ -160,6 +160,65 @@ GROUP BY city
 ORDER BY patient_count DESC, city ASC;
 ```
 
+## Show all allergies ordered by popularity. Remove NULL values from query.
+```
+SELECT allergies, COUNT(*) AS allergy_count
+FROM patients
+WHERE allergies IS NOT NULL
+GROUP BY allergies
+ORDER BY allergy_count DESC;
+```
+
+## Show all patient's first_name, last_name, and birth_date who were born in the 1970s decade. Sort the list starting from the earliest birth_date.
+
+```
+SELECT 
+  first_name, 
+  last_name, 
+  birth_date 
+FROM 
+  patients 
+WHERE 
+  YEAR(birth_date) BETWEEN 1970 AND 1979 
+ORDER BY 
+  birth_date ASC;
+
+```
+
+## We want to display each patient's full name in a single column.
+Their last_name in all upper letters must appear first, then first_name in all lower case letters. Separate the last_name and first_name with a comma. Order the list by the first_name in decending order
+EX: SMITH,jane
+
+```
+SELECT CONCAT(UPPER(last_name), ',', LOWER(first_name)) AS full_name
+FROM patients
+ORDER BY first_name DESC;
+```
+
+## Show the province_id(s), sum of height; where the total sum of its patient's height is greater than or equal to 7,000.
+```
+SELECT 
+  province_id, 
+  SUM(height) AS total_height
+FROM 
+  patients
+GROUP BY 
+  province_id
+HAVING 
+  total_height >= 7000;
+```
+
+## Show the difference between the largest weight and smallest weight for patients with the last name 'Maroni'
+```
+SELECT 
+  MAX(weight) - MIN(weight) AS weight_diff
+FROM 
+  patients
+WHERE 
+  last_name = 'Maroni';
+```
+
+
 # HARD QUESTIONS: 
 
 ## We are looking for a specific patient. Pull all columns for the patient who matches the following criteria:
@@ -203,3 +262,34 @@ ORDER BY
   weight_group DESC;
 ```
 
+## For each day display the total amount of admissions on that day. Display the amount changed from the previous date.
+```
+SELECT 
+  date, 
+  admissions_count, 
+  admissions_count - LAG(admissions_count) OVER (ORDER BY date) AS daily_change
+FROM 
+  (
+    SELECT 
+      DATE(admission_date) AS date, 
+      COUNT(*) AS admissions_count
+    FROM 
+      admissions
+    GROUP BY 
+      date
+  ) AS daily_admissions
+ORDER BY 
+  date;
+```
+
+## Sort the province names in ascending order in such a way that the province 'Ontario' is always on top.
+
+```
+SELECT 
+  province_names.province_name
+FROM 
+  province_names
+ORDER BY 
+  CASE WHEN province_names.province_name = 'Ontario' THEN 0 ELSE 1 END,
+  province_names.province_name ASC;
+```
